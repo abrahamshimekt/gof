@@ -28,8 +28,8 @@ const services = [
       "SEO optimization",
       "Performance focused",
     ],
-    color: "from-blue-500 to-cyan-500",
-    bgColor: "bg-blue-500/10",
+    color: "from-teal-600 to-cyan-500",
+    bgColor: "bg-teal-500/10",
   },
   {
     id: "mobile",
@@ -44,7 +44,7 @@ const services = [
       "UI/UX design",
       "App maintenance",
     ],
-    color: "from-purple-500 to-pink-500",
+    color: "from-slate-500 to-slate-400",
     bgColor: "bg-purple-500/10",
   },
   {

@@ -1,8 +1,8 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
 import { User, Session } from "@supabase/supabase-js";
 import { Profile } from "@/types/database";
 import { createClient } from "@/lib/supabase/client";
+import { queryClient } from "@/lib/queryClient";
 
 interface AuthState {
   user: User | null;
@@ -26,6 +26,7 @@ interface AuthState {
   setIsInitialized: (isInitialized: boolean) => void;
   initialize: () => Promise<void>;
   fetchProfile: (user: User) => Promise<void>;
+  refreshProfile: () => Promise<void>;
   signInWithEmail: (email: string, password: string) => Promise<{ error: Error | null }>;
   signUpWithEmail: (email: string, password: string, fullName: string) => Promise<{ error: Error | null }>;
   signInWithGoogle: () => Promise<{ error: Error | null }>;
@@ -162,6 +163,27 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
     }
   },
 
+  refreshProfile: async () => {
+    const user = get().user;
+    if (!user) return;
+    
+    const supabase = createClient();
+    
+    try {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", user.id)
+        .single();
+
+      if (data && !error) {
+        set({ profile: data as Profile });
+      }
+    } catch (error) {
+      console.error("Error refreshing profile:", error);
+    }
+  },
+
   signInWithEmail: async (email, password) => {
     const supabase = createClient();
     const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -207,8 +229,30 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
 
   signOut: async () => {
     const supabase = createClient();
+    
+    // Sign out from Supabase
     await supabase.auth.signOut();
-    set({ user: null, profile: null, session: null });
+    
+    // Clear all React Query cache
+    queryClient.clear();
+    
+    // Clear Zustand state
+    set({ 
+      user: null, 
+      profile: null, 
+      session: null,
+      isLoading: false,
+      isInitialized: true,
+    });
+    
+    // Clear any localStorage items that might persist
+    if (typeof window !== "undefined") {
+      // Clear Supabase auth tokens
+      const supabaseKeys = Object.keys(localStorage).filter(key => 
+        key.startsWith("sb-") || key.includes("supabase")
+      );
+      supabaseKeys.forEach(key => localStorage.removeItem(key));
+    }
   },
 
   reset: () => {

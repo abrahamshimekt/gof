@@ -39,7 +39,7 @@ export async function updateSession(request: NextRequest) {
 
   // Protected routes
   const protectedRoutes = ["/order", "/dashboard", "/account"];
-  const adminRoutes = ["/admin"];
+  const adminRoutes = ["/dashboard/blogs"];
   const authRoutes = ["/login", "/signup"];
 
   const isProtectedRoute = protectedRoutes.some((route) =>

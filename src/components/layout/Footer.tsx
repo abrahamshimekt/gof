@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import {
   Code2,
@@ -44,6 +45,14 @@ const socialLinks = [
 ];
 
 export function Footer() {
+  const pathname = usePathname();
+  
+  // Hide footer on dashboard and admin pages
+  const hiddenRoutes = ["/dashboard", "/admin"];
+  const shouldHide = hiddenRoutes.some((route) => pathname.startsWith(route));
+  
+  if (shouldHide) return null;
+
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };

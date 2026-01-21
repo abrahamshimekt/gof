@@ -39,8 +39,8 @@ const services = [
       "Maintenance & support",
     ],
     technologies: ["Next.js", "React", "WordPress", "Tailwind CSS", "Node.js"],
-    color: "from-blue-500 to-cyan-500",
-    bgColor: "bg-blue-500/10",
+    color: "from-teal-600 to-cyan-500",
+    bgColor: "bg-teal-500/10",
   },
   {
     id: "mobile",
@@ -59,7 +59,7 @@ const services = [
       "App maintenance",
     ],
     technologies: ["React Native", "Flutter", "Kotlin", "Swift", "Firebase"],
-    color: "from-purple-500 to-pink-500",
+    color: "from-slate-500 to-slate-400",
     bgColor: "bg-purple-500/10",
   },
   {

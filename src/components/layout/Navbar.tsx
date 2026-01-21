@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuthStore } from "@/stores/authStore";
 import { Button } from "@/components/ui/button";
@@ -22,7 +22,6 @@ import {
   Moon,
   Sun,
   LogOut,
-  Settings,
   LayoutDashboard,
   FileText,
 } from "lucide-react";
@@ -41,6 +40,11 @@ export function Navbar() {
   const [isDark, setIsDark] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const router = useRouter();
+  const pathname = usePathname();
+
+  // Hide navbar on dashboard and admin pages (they have sidebar)
+  const hiddenRoutes = ["/dashboard", "/admin"];
+  const shouldHide = hiddenRoutes.some((route) => pathname.startsWith(route));
 
   // Zustand selectors
   const user = useAuthStore((state) => state.user);
@@ -87,6 +91,9 @@ export function Navbar() {
       .toUpperCase()
       .slice(0, 2);
   };
+
+  // Don't render navbar on dashboard/admin pages
+  if (shouldHide) return null;
 
   return (
     <motion.header
@@ -207,18 +214,12 @@ export function Navbar() {
                   </DropdownMenuItem>
                   {isAdmin && (
                     <DropdownMenuItem asChild>
-                      <Link href="/admin" className="cursor-pointer">
+                      <Link href="/dashboard/blogs" className="cursor-pointer">
                         <FileText className="mr-2 h-4 w-4" />
-                        Admin Panel
+                        Manage Blogs
                       </Link>
                     </DropdownMenuItem>
                   )}
-                  <DropdownMenuItem asChild>
-                    <Link href="/dashboard/settings" className="cursor-pointer">
-                      <Settings className="mr-2 h-4 w-4" />
-                      Settings
-                    </Link>
-                  </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer text-destructive">
                     <LogOut className="mr-2 h-4 w-4" />
@@ -301,11 +302,11 @@ export function Navbar() {
                         </Link>
                         {isAdmin && (
                           <Link
-                            href="/admin"
+                            href="/dashboard/blogs"
                             onClick={() => setIsOpen(false)}
                             className="block px-4 py-3 text-lg font-medium text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors"
                           >
-                            Admin Panel
+                            Manage Blogs
                           </Link>
                         )}
                       </>

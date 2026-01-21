@@ -6,6 +6,8 @@ import { Profile } from "@/types/database";
 // Query keys
 export const profileKeys = {
   all: ["profile"] as const,
+  lists: () => [...profileKeys.all, "list"] as const,
+  clients: () => [...profileKeys.lists(), "clients"] as const,
   detail: (userId: string) => [...profileKeys.all, userId] as const,
 };
 
@@ -70,5 +72,62 @@ export function useUpdateProfile() {
         await fetchProfile(user);
       }
     },
+  });
+}
+
+// Fetch all clients (admin only)
+export function useAllClients() {
+  const supabase = createClient();
+
+  return useQuery({
+    queryKey: profileKeys.clients(),
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("role", "client")
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+      return data as Profile[];
+    },
+  });
+}
+
+// Fetch all profiles (admin only)
+export function useAllProfiles() {
+  const supabase = createClient();
+
+  return useQuery({
+    queryKey: profileKeys.lists(),
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+      return data as Profile[];
+    },
+  });
+}
+
+// Fetch single profile by ID
+export function useProfileById(userId: string) {
+  const supabase = createClient();
+
+  return useQuery({
+    queryKey: profileKeys.detail(userId),
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", userId)
+        .single();
+
+      if (error) throw error;
+      return data as Profile;
+    },
+    enabled: !!userId,
   });
 }

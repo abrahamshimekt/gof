@@ -178,3 +178,65 @@ export function useUpdateOrderStatus() {
     },
   });
 }
+
+// Create order for a client (admin only)
+export function useCreateOrderForClient() {
+  const queryClient = useQueryClient();
+  const supabase = createClient();
+
+  return useMutation({
+    mutationFn: async (orderData: {
+      userId: string;
+      fullName: string;
+      email: string;
+      phone: string;
+      serviceType: string;
+      projectDescription: string;
+      budget?: string;
+      timeline?: string;
+      status?: OrderStatus;
+    }) => {
+      const { data, error } = await supabase
+        .from("orders")
+        .insert({
+          user_id: orderData.userId,
+          full_name: orderData.fullName,
+          email: orderData.email,
+          phone: orderData.phone,
+          service_type: orderData.serviceType,
+          project_description: orderData.projectDescription,
+          budget: orderData.budget || null,
+          timeline: orderData.timeline || null,
+          status: orderData.status || "pending" as OrderStatus,
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: orderKeys.all });
+    },
+  });
+}
+
+// Get orders for a specific user (admin)
+export function useOrdersByUserId(userId: string) {
+  const supabase = createClient();
+
+  return useQuery({
+    queryKey: [...orderKeys.list(userId), "admin"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("orders")
+        .select("*")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+      return data as Order[];
+    },
+    enabled: !!userId,
+  });
+}
